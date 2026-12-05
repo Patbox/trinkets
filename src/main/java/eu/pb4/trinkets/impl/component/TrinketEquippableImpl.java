@@ -26,7 +26,7 @@ import java.util.Optional;
 
 public record TrinketEquippableImpl(
         List<String> allowedSlots,
-        Holder<SoundEvent> equipSound,
+        Optional<Holder<SoundEvent>> equipSound,
         Optional<Identifier> assetId,
         Optional<HolderSet<EntityType<?>>> allowedEntities,
         TrinketDropRule dropRule,
@@ -34,11 +34,11 @@ public record TrinketEquippableImpl(
         boolean equipOnInteract,
         boolean canApplyEffects
 ) implements TrinketEquippable {
-    public static final TrinketEquippable DEFAULT = new TrinketEquippableImpl(List.of(), SoundEvents.ARMOR_EQUIP_GENERIC, Optional.empty(), Optional.empty(), TrinketDropRule.DEFAULT, false,  true, true);
+    public static final TrinketEquippable DEFAULT = new TrinketEquippableImpl(List.of(), Optional.of(SoundEvents.ARMOR_EQUIP_GENERIC), Optional.empty(), Optional.empty(), TrinketDropRule.DEFAULT, false,  true, true);
 
     public static final Codec<TrinketEquippable> CODEC = RecordCodecBuilder.create((instance) -> instance.group(
             ExtraCodecs.compactListCodec(Codec.STRING).optionalFieldOf("slot", List.of()).forGetter(TrinketEquippable::allowedSlots),
-            SoundEvent.CODEC.optionalFieldOf("equip_sound", SoundEvents.ARMOR_EQUIP_GENERIC).forGetter(TrinketEquippable::equipSound),
+            SoundEvent.CODEC.optionalFieldOf("equip_sound").forGetter(TrinketEquippable::equipSound),
             Identifier.CODEC.optionalFieldOf("asset_id").forGetter(TrinketEquippable::assetId),
             RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("allowed_entities").forGetter(TrinketEquippable::allowedEntities),
             StringRepresentable.fromEnum(TrinketDropRule::values).optionalFieldOf("drop_rule", TrinketDropRule.DEFAULT).forGetter(TrinketEquippable::dropRule),
@@ -49,7 +49,7 @@ public record TrinketEquippableImpl(
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TrinketEquippable> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), TrinketEquippable::allowedSlots,
-            SoundEvent.STREAM_CODEC, TrinketEquippable::equipSound,
+            SoundEvent.STREAM_CODEC.apply(ByteBufCodecs::optional), TrinketEquippable::equipSound,
             Identifier.STREAM_CODEC.apply(ByteBufCodecs::optional), TrinketEquippable::assetId,
             ByteBufCodecs.holderSet(Registries.ENTITY_TYPE).apply(ByteBufCodecs::optional), TrinketEquippable::allowedEntities,
             ByteBufCodecs.idMapper(x -> TrinketDropRule.values()[x], TrinketDropRule::ordinal), TrinketEquippable::dropRule,
@@ -71,6 +71,11 @@ public record TrinketEquippableImpl(
 
     @Override
     public TrinketEquippable withEquipSound(Holder<SoundEvent> equipSound) {
+        return withEquipSound(Optional.ofNullable(equipSound));
+    }
+
+    @Override
+    public TrinketEquippable withEquipSound(Optional<Holder<SoundEvent>> equipSound) {
         return new TrinketEquippableImpl(allowedSlots, equipSound, assetId, allowedEntities, dropRule, swappable, equipOnInteract, canApplyEffects);
     }
 

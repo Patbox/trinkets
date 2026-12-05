@@ -5,6 +5,7 @@ import eu.pb4.trinkets.impl.TrinketsConfig;
 import eu.pb4.trinkets.impl.TrinketsMain;
 import eu.pb4.trinkets.impl.client.slot.ClientTrinketSlotState;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LayoutElement;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -140,11 +140,11 @@ public class TrinketsConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SCREEN_BACKGROUND,
                 0,
                 this.layout.getHeaderHeight(),
@@ -155,8 +155,8 @@ public class TrinketsConfigScreen extends Screen {
                 32
         );
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, 0, this.layout.getHeaderHeight() - 2, 0.0F, 0.0F, width, 2, 32, 2);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.layout.getHeaderHeight() + this.layout.getContentHeight(), 0.0F, 0.0F, width, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.HEADER_SEPARATOR, 0, this.layout.getHeaderHeight() - 2, 0.0F, 0.0F, width, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.layout.getHeaderHeight() + this.layout.getContentHeight(), 0.0F, 0.0F, width, 2, 32, 2);
     }
 
     protected void repositionElements() {
@@ -206,7 +206,7 @@ public class TrinketsConfigScreen extends Screen {
         }
 
         private int calcValue() {
-            return Mth.clamp((int) (this.min + Math.round(this.length * this.value)), this.min, this.max);
+            return Math.clamp((int) (this.min + Math.round(this.length * this.value)), this.min, this.max);
         }
 
         @Override

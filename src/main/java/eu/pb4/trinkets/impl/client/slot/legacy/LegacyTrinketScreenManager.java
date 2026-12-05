@@ -13,10 +13,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -273,7 +273,7 @@ public class LegacyTrinketScreenManager implements TrinketScreenManagerBackend {
     }
 
     private static void drawTexture(GuiGraphicsExtractor context, Identifier texture, int x, int y, int u, int v, int width, int height) {
-        context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256);
+        context.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, 256, 256);
     }
 
     @Override
@@ -295,7 +295,7 @@ public class LegacyTrinketScreenManager implements TrinketScreenManagerBackend {
             for (var slot : screen.getMenu().slots) {
                 if (slot instanceof TrinketSlot trinketSlot && !trinketSlot.renderAfterRegularSlots()) {
                     if (!currentScreen.trinkets$isRecipeBookOpen() || slot.x > 0) {
-                        context.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, slot.x + x - 1, slot.y + y - 1, 18, 18);
+                        context.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, slot.x + x - 1, slot.y + y - 1, 18, 18);
                     }
                 }
             }
@@ -402,17 +402,17 @@ public class LegacyTrinketScreenManager implements TrinketScreenManagerBackend {
             var g = trinketSlot.getGroup();
 
             if (!trinketSlot.renderAfterRegularSlots() && slot.isActive() && trinketSlot.getAccess().index() == 0 && TrinketsClient.activeGroup != g && g != null && ((LegacyTrinketSlotState) trinketMenu.trinkets$getSlotState()).getSlotTypes(g).size() > 1) {
-                context.blitSprite(RenderPipelines.GUI_TEXTURED,
+                context.blitSprite(GuiPipeline.TEXTURED,
                         isGroupHighlighted(trinketMenu, g) ? MORE_SLOTS_INDICATOR_HORIZONTAL_COMPATIBLE_HIGHLIGHT : MORE_SLOTS_INDICATOR_HORIZONTAL,
                         slot.x - 8, slot.y - 8, 32, 32);
             }
             if (!trinketSlot.renderAfterRegularSlots() && slot.isActive() && trinketSlot.getAccess().inventory().getContainerSize() > 1 && trinketSlot.getAccess().index() == 0 && TrinketsClient.activeType != trinketSlot.getType()) {
-                context.blitSprite(RenderPipelines.GUI_TEXTURED, MORE_SLOTS_INDICATOR_VERTICAL_STANDALONE, slot.x - 8, slot.y - 8, 32, 32);
+                context.blitSprite(GuiPipeline.TEXTURED, MORE_SLOTS_INDICATOR_VERTICAL_STANDALONE, slot.x - 8, slot.y - 8, 32, 32);
             }
         } else {
             var g = ((LegacyTrinketSlotState) trinketMenu.trinkets$getSlotState()).getGroupAtSlot(slotId);
             if (g != null && this.group != g) {
-                context.blitSprite(RenderPipelines.GUI_TEXTURED,
+                context.blitSprite(GuiPipeline.TEXTURED,
                         isGroupHighlighted(trinketMenu, g) ? MORE_SLOTS_INDICATOR_HORIZONTAL_COMPATIBLE_HIGHLIGHT : MORE_SLOTS_INDICATOR_HORIZONTAL,
                         slot.x - 8, slot.y - 8, 32, 32);
             }
@@ -446,7 +446,7 @@ public class LegacyTrinketScreenManager implements TrinketScreenManagerBackend {
     @Override
     public void drawSlotExtrasLateDraw(AbstractContainerScreen screen, int slotId, Slot slot, TrinketSlot trinketSlot, GuiGraphicsExtractor context) {
         if (TrinketsConfig.instance.showSlotsIndicator && trinketSlot.getAccess().inventory().getContainerSize() > 1 && trinketSlot.getAccess().index() == 0 && TrinketsClient.activeType != trinketSlot.getType()) {
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, MORE_SLOTS_INDICATOR_VERTICAL, slot.x - 8, slot.y - 8, 32, 32);
+            context.blitSprite(GuiPipeline.TEXTURED, MORE_SLOTS_INDICATOR_VERTICAL, slot.x - 8, slot.y - 8, 32, 32);
         }
     }
 

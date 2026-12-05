@@ -15,6 +15,7 @@ import eu.pb4.trinkets.impl.data.EntitySlotLoader;
 import eu.pb4.trinkets.impl.data.SlotLoader;
 import eu.pb4.trinkets.impl.payload.*;
 import eu.pb4.trinkets.impl.platform.CommonAbstraction;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -116,7 +117,7 @@ public class TrinketsMain implements ModInitializer {
 
         CommonAbstraction.INSTANCE.registerCommand((dispatcher, registry) ->
                 dispatcher.register(literal("trinkets")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(argument("entity", EntityArgument.entity())
                                 .then(argument("slot", IdentifierArgument.id())
                                         .suggests((commandContext, suggestionsBuilder) -> {
@@ -137,7 +138,7 @@ public class TrinketsMain implements ModInitializer {
                                         })
                                         .then(literal("set")
                                                 .then(argument("offset", integer(0))
-                                                        .then(argument("stack", ItemArgument.item(registry))
+                                                        .then(argument("stack", ItemArgument.item())
                                                                 .executes(context -> {
                                                                     try {
                                                                         return setTrinketSlotCommand(context, 1);

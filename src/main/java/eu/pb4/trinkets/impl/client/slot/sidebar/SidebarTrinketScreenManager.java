@@ -8,10 +8,10 @@ import eu.pb4.trinkets.impl.slots.TrinketSlot;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 
@@ -35,7 +35,7 @@ public class SidebarTrinketScreenManager implements TrinketScreenManagerBackend 
     }
 
     private static void drawTexture(GuiGraphicsExtractor context, Identifier texture, int x, int y, int u, int v, int width, int height) {
-        context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256);
+        context.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, 256, 256);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class SidebarTrinketScreenManager implements TrinketScreenManagerBackend 
             for (var slot : screen.getMenu().slots) {
                 if (slot instanceof TrinketSlot trinketSlot && !trinketSlot.renderAfterRegularSlots()) {
                     if (!currentScreen.trinkets$isRecipeBookOpen() || slot.x > 0) {
-                        context.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, slot.x + x - 1, slot.y + y - 1, 18, 18);
+                        context.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, slot.x + x - 1, slot.y + y - 1, 18, 18);
                     }
                 }
             }

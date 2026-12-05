@@ -51,7 +51,7 @@ public class SpruceSeparatorWidget extends AbstractWidget {
 	/* Rendering */
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if (this.title != null) {
 			int titleWidth = this.renderer.width(this.title);
 			int titleX = this.getX() + (this.getWidth() / 2 - titleWidth / 2);

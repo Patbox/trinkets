@@ -23,6 +23,7 @@ public interface TrinketEquippable {
     TrinketEquippable withSlots(String... slots);
 
     TrinketEquippable withEquipSound(Holder<SoundEvent> equipSound);
+    TrinketEquippable withEquipSound(Optional<Holder<SoundEvent>> equipSound);
 
     TrinketEquippable withAllowedEntities(@Nullable HolderSet<EntityType<?>> allowedEntities);
 
@@ -38,7 +39,7 @@ public interface TrinketEquippable {
 
     List<String> allowedSlots();
 
-    Holder<SoundEvent> equipSound();
+    Optional<Holder<SoundEvent>> equipSound();
 
     Optional<Identifier> assetId();
 

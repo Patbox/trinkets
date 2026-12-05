@@ -29,30 +29,18 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
 		super(null, null, null, null);
 	}
 
-	@Inject(at = @At("HEAD"), method = "init")
-	private void init(CallbackInfo info) {
-		TrinketScreenManager.init(this);
-	}
-
-	@Inject(at = @At("TAIL"), method = "init")
-	private void addButton(CallbackInfo info) {
-		if (TrinketsConfig.serverSyncedGameplay.cosmeticSlots && this.trinkets$getHandler().trinkets$hasCosmetic()) {
-			this.addRenderableWidget(TrinketScreenManager.createToggleDecorativeModeButton(this, () -> this.leftPos, this.topPos));
-		}
-	}
-
 	@Inject(at = @At("TAIL"), method = "containerTick")
 	private void tick(CallbackInfo info) {
 		TrinketScreenManager.tick();
 	}
 
-	@Inject(at = @At("HEAD"), method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
-	private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
-		TrinketScreenManager.update(mouseX, mouseY);
+	@Inject(at = @At("HEAD"), method = "extractRenderState")
+	private void render(GuiGraphicsExtractor context, CallbackInfo info) {
+		TrinketScreenManager.update(context.mouseX(), context.mouseY());
 	}
 
 	@Inject(at = @At("RETURN"), method = "extractBackground")
-	private void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	private void drawBackground(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		TrinketScreenManager.drawBackground(graphics);
 	}
 
@@ -68,7 +56,7 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
 
 	@Override
 	public Slot trinkets$getFocusedSlot() {
-		return this.hoveredSlot;
+		return this.getHoveredSlot() != null ? this.getHoveredSlot().slot() : null;
 	}
 
 	@Override

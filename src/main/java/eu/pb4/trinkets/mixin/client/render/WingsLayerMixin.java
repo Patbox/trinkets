@@ -59,9 +59,9 @@ public class WingsLayerMixin {
         }
         ClientRenderPasshack.replacementEquipmentInfo = override.override();
 
-        return override.assetResourceKey().isPresent() ? new Equippable(EquipmentSlot.BODY, SoundEvents.ARMOR_EQUIP_GENERIC, override.assetResourceKey(),
+        return override.assetResourceKey().isPresent() ? new Equippable(EquipmentSlot.BODY, Optional.empty(), override.assetResourceKey(),
                 Optional.empty(), Optional.empty(), false, false, false, false, false,
-                SoundEvents.ARMOR_EQUIP_GENERIC) : object;
+                Optional.empty()) : object;
     }
 
     @Inject(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V", at = @At("RETURN"))

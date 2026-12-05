@@ -1,5 +1,6 @@
-- Updated to 26.3 (rc-1).
-- Added TrinketsAttachment#getSlotAccess(String slotId, int index, boolean cosmetic) - Allows to easily access cosmetic slots.
-- Fixed TrinketsAttachment#getSlotAccess(TrinketSlotReference) not distinguishing cosmetic slots correctly.
-- Fixed mixin error warning on dedicated servers.
-- NeoForge version might not work as it was untested, hopefully it will™
+- Updated to 26.4
+
+- Breaking API changes:
+  - TrinketCallback#getEquipSound and TrinketEquippable#equipSound now return an Optional<Holder<SoundEvent>
+    as to match vanilla changes (and removal of INTENTIONALLY_EMPTY sound event).
+  - TrinketSlotUtils#createSlot now takes extra Slot.Section argument.

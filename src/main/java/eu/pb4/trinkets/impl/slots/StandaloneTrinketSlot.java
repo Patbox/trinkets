@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
 public class StandaloneTrinketSlot extends Slot {
     private final TrinketSlotAccess access;
 
-    public StandaloneTrinketSlot(TrinketSlotAccess access, int x, int y) {
-        super(access.inventory(), access.index(), x, y);
+    public StandaloneTrinketSlot(TrinketSlotAccess access, int x, int y, Section section) {
+        super(access.inventory(), access.index(), x, y, section);
         this.access = access;
     }
 

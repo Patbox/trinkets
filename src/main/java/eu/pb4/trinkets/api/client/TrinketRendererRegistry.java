@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 
 @Environment(EnvType.CLIENT)
 public class TrinketRendererRegistry {
+	@Deprecated(forRemoval = true)
 	public static final Map<Item, TrinketRenderer> LEGACY_RENDERERS = new IdentityHashMap<>();
 
 	/**

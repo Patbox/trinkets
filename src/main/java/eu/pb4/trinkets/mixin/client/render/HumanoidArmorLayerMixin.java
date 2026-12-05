@@ -38,9 +38,9 @@ public class HumanoidArmorLayerMixin {
         }
         ClientRenderPasshack.replacementEquipmentInfo = override.override();
 
-        return override.assetResourceKey().isPresent() ? new Equippable(slot, SoundEvents.ARMOR_EQUIP_GENERIC, override.assetResourceKey(),
+        return override.assetResourceKey().isPresent() ? new Equippable(slot, Optional.empty(), override.assetResourceKey(),
                 Optional.empty(), Optional.empty(), false, false, false, false, false,
-                SoundEvents.ARMOR_EQUIP_GENERIC) : object;
+                Optional.empty()) : object;
     }
 
     @Inject(method = "renderArmorPiece", at = @At("RETURN"))

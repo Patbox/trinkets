@@ -24,6 +24,7 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.equipment.Equippable;
 
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -124,9 +125,9 @@ public interface TrinketCallback {
      * @param entity The entity that is equipping the stack
      * @return The {@link SoundEvent} to play for equipping
      */
-    default Holder<SoundEvent> getEquipSound(ItemStack stack, TrinketSlotAccess slot, LivingEntity entity) {
+    default Optional<Holder<SoundEvent>> getEquipSound(ItemStack stack, TrinketSlotAccess slot, LivingEntity entity) {
         var trinket = stack.get(TrinketDataComponents.EQUIPMENT);
-        if (trinket != null) {
+        if (trinket != null && trinket.equipSound().isPresent()) {
             return trinket.equipSound();
         }
 
@@ -134,7 +135,7 @@ public interface TrinketCallback {
         if (component != null) {
             return component.equipSound();
         }
-        return SoundEvents.ARMOR_EQUIP_GENERIC;
+        return Optional.of(SoundEvents.ARMOR_EQUIP_GENERIC);
     }
 
     /**

@@ -55,6 +55,10 @@ public class TrinketRenderLayer<T extends LivingEntityRenderState, M extends Ent
         var trinketRendererState = new TrinketRenderStateFullImpl(Minecraft.getInstance(), this.itemModelResolver, this.blockModelResolver, state);
 
         component.forEachVisible((slotReference, stack) -> {
+            if (stack.isEmpty()) {
+                return;
+            }
+
             var renderer = this.codeRenderers.get(stack.getItem());
             if (renderer != null) {
                 items.add(new TrinketEntityRenderState.CodeRenderCall(slotReference, stack, renderer));
