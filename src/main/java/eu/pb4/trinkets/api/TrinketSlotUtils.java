@@ -9,6 +9,9 @@ public final class TrinketSlotUtils {
     private TrinketSlotUtils() {
     }
 
+    public static Slot createSlot(TrinketSlotAccess access, int x, int y) {
+        return new StandaloneTrinketSlot(access, x, y, Slot.Section.EQUIPMENT);
+    }
     public static Slot createSlot(TrinketSlotAccess access, int x, int y, Slot.Section section) {
         return new StandaloneTrinketSlot(access, x, y, section);
     }

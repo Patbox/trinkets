@@ -23,7 +23,7 @@ public interface TrinketScreenManagerBackend {
 
     void tryUpdateTrinketsSlot(TrinketScreen currentScreen);
 
-    void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context);
+    void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int widgetX, int widgetY, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context);
 
     void drawSlotExtrasLateDraw(AbstractContainerScreen screen, int slotId, Slot slot, TrinketSlot trinketSlot, GuiGraphicsExtractor context);
 

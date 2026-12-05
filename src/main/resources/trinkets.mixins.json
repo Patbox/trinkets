@@ -26,15 +26,17 @@
     "client.AbstractWidgetMixin",
     "client.ClientPacketListenerMixin",
     "client.CreativeModeInventoryScreenMixin",
+    "client.InventoryScreenMixin",
+    "client.RecipeBookScreenMixin",
+    "client.SlotWidgetMixin",
+    "client.abi.TrinketRendererMixin",
+    "client.accessor.CreativeModeInventoryScreenAccessor",
+    "client.accessor.CreativeSlotAccessor",
     "client.accessor.EquipmentClientInfoAccessor",
     "client.accessor.EquipmentLayerRendererAccessor",
-    "client.InventoryScreenMixin",
     "client.accessor.ItemPickerMenuAccessor",
-    "client.accessor.ModelPartAccessor",
-    "client.RecipeBookScreenMixin",
-    "client.abi.TrinketRendererMixin",
-    "client.accessor.CreativeSlotAccessor",
     "client.accessor.LivingEntityAccessor",
+    "client.accessor.ModelPartAccessor",
     "client.accessor.RecipeBookScreenAccessor",
     "client.behaviour.ClientPacketListenerMixin",
     "client.render.AvatarRendererMixin",
@@ -46,8 +48,7 @@
     "client.render.ModelBakeryMixin",
     "client.render.ModelManagerMixin",
     "client.render.ModelMixin",
-    "client.render.WingsLayerMixin",
-    "client.accessor.CreativeModeInventoryScreenAccessor"
+    "client.render.WingsLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -24,6 +24,7 @@ public class TrinketsTest implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		MixinEnvironment.getCurrentEnvironment().audit();
 		LOGGER.info("[Trinkets Testmod] test mod was initialized!");
 		TEST_TRINKET = Registry.register(BuiltInRegistries.ITEM, identifier("test"), new TestTrinket(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, identifier("test"))).stacksTo(1).durability(100)));
 		TEST_TRINKET_2 = Registry.register(BuiltInRegistries.ITEM, identifier("test2"), new TestTrinket2(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, identifier("test2"))).stacksTo(1)));

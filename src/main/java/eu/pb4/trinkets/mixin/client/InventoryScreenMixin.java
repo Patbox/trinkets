@@ -76,6 +76,6 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
 
 	@Override
 	public boolean trinkets$isNarrow() {
-		return ((RecipeBookScreenAccessor) this).trinkets$getWidthTooNarrow();
+		return false;//((RecipeBookScreenAccessor) this).trinkets$getWidthTooNarrow();
 	}
 }

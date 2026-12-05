@@ -397,24 +397,24 @@ public class LegacyTrinketScreenManager implements TrinketScreenManagerBackend {
     }
 
     @Override
-    public void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context) {
+    public void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int widgetX, int widgetY, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context) {
         if (slot instanceof TrinketSlot trinketSlot) {
             var g = trinketSlot.getGroup();
 
             if (!trinketSlot.renderAfterRegularSlots() && slot.isActive() && trinketSlot.getAccess().index() == 0 && TrinketsClient.activeGroup != g && g != null && ((LegacyTrinketSlotState) trinketMenu.trinkets$getSlotState()).getSlotTypes(g).size() > 1) {
                 context.blitSprite(GuiPipeline.TEXTURED,
                         isGroupHighlighted(trinketMenu, g) ? MORE_SLOTS_INDICATOR_HORIZONTAL_COMPATIBLE_HIGHLIGHT : MORE_SLOTS_INDICATOR_HORIZONTAL,
-                        slot.x - 8, slot.y - 8, 32, 32);
+                        widgetX - 7, widgetY - 7, 32, 32);
             }
             if (!trinketSlot.renderAfterRegularSlots() && slot.isActive() && trinketSlot.getAccess().inventory().getContainerSize() > 1 && trinketSlot.getAccess().index() == 0 && TrinketsClient.activeType != trinketSlot.getType()) {
-                context.blitSprite(GuiPipeline.TEXTURED, MORE_SLOTS_INDICATOR_VERTICAL_STANDALONE, slot.x - 8, slot.y - 8, 32, 32);
+                context.blitSprite(GuiPipeline.TEXTURED, MORE_SLOTS_INDICATOR_VERTICAL_STANDALONE, widgetX - 7, widgetY - 7, 32, 32);
             }
         } else {
             var g = ((LegacyTrinketSlotState) trinketMenu.trinkets$getSlotState()).getGroupAtSlot(slotId);
             if (g != null && this.group != g) {
                 context.blitSprite(GuiPipeline.TEXTURED,
                         isGroupHighlighted(trinketMenu, g) ? MORE_SLOTS_INDICATOR_HORIZONTAL_COMPATIBLE_HIGHLIGHT : MORE_SLOTS_INDICATOR_HORIZONTAL,
-                        slot.x - 8, slot.y - 8, 32, 32);
+                        widgetX - 7, widgetY - 7, 32, 32);
             }
         }
     }

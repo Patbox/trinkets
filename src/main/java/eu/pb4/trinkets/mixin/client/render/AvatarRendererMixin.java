@@ -23,16 +23,16 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer<Avatar, A
         super(context, model, shadow);
     }
 
-    @Inject(method = "renderHand", at = @At("TAIL"))
+    @Inject(method = "submitHand", at = @At("TAIL"))
     private void renderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, Identifier skinTexture, ModelPart arm, boolean hasSleeve, CallbackInfo ci) {
         if (Minecraft.getInstance().player == null) {
             return;
         }
 
         if (arm == this.model.leftArm) {
-            this.trinkets$getLayer().renderFirstPersonLeftHand(poseStack, submitNodeCollector, lightCoords, Minecraft.getInstance().player);
+            this.trinkets$getLayer().submitFirstPersonLeftHand(poseStack, submitNodeCollector, lightCoords, Minecraft.getInstance().player);
         } else {
-            this.trinkets$getLayer().renderFirstPersonRightHand(poseStack, submitNodeCollector, lightCoords, Minecraft.getInstance().player);
+            this.trinkets$getLayer().submitFirstPersonRightHand(poseStack, submitNodeCollector, lightCoords, Minecraft.getInstance().player);
         }
     }
 }

@@ -16,6 +16,8 @@ import eu.pb4.trinkets.mixin.client.accessor.CreativeModeInventoryScreenAccessor
 import eu.pb4.trinkets.mixin.client.accessor.ItemPickerMenuAccessor;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
@@ -41,6 +43,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.Sl
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.inventory.Slot;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -50,30 +53,23 @@ import java.util.Optional;
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin extends Screen {
-	@Shadow @Nullable protected Slot hoveredSlot;
-
 	private AbstractContainerScreenMixin() {
 		super(null);
 	}
-
-	@Shadow protected abstract void onStopHovering(Slot slot);
 
 	@Shadow
 	@Final
 	protected AbstractContainerMenu menu;
 
 	@Shadow
-	protected abstract boolean isHovering(Slot slot, double xm, double ym);
-
-	@Shadow
-	@Nullable
-	protected abstract Slot getHoveredSlot(double x, double y);
-
-	@Shadow
 	protected int leftPos;
 
 	@Shadow
 	protected int topPos;
+
+	@Shadow
+	@Final
+	private List<SlotGroup> slotGroups;
 
 	@Inject(at = @At("HEAD"), method = "removed")
 	private void removed(CallbackInfo info) {
@@ -89,22 +85,12 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		}
 	}
 
-	@Inject(method = "extractSlot", at = @At("HEAD"))
-	private void drawCommonExtrasHead(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-		TrinketScreenManager.drawSlotExtrasCommonHead((AbstractContainerScreen) (Object) this, graphics, this.leftPos, this.topPos, slot, mouseX, mouseY);
+	@WrapWithCondition(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;tryPickUpItem(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IIZZ)V"))
+	private boolean visibilityClick(AbstractContainerScreen instance, SlotWidget slotWidget, int slotId, int button, boolean cloning, boolean hasShiftDown, @Local(argsOnly = true) MouseButtonEvent event) {
+		return !TrinketScreenManager.handleModifiedSlotClick(instance, this.leftPos, this.topPos, slotWidget.slot(), event);
 	}
 
-    @Inject(method = "extractSlot", at = @At("TAIL"))
-    private void drawCommonExtrasTail(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        TrinketScreenManager.drawSlotExtrasCommonTail((AbstractContainerScreen) (Object) this, graphics, this.leftPos, this.topPos, slot, mouseX, mouseY);
-    }
-
-	@WrapWithCondition(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;ILnet/minecraft/client/input/MouseButtonEvent;Lnet/minecraft/world/inventory/ContainerInput;)V"))
-	private boolean visibilityClick(AbstractContainerScreen instance, Slot slot, int slotId, MouseButtonEvent event, ContainerInput containerInput) {
-		return !TrinketScreenManager.handleModifiedSlotClick(instance, this.leftPos, this.topPos, slot, slotId, containerInput, event);
-	}
-
-	@WrapWithCondition(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V"),
+	/*@WrapWithCondition(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V"),
 			method = "extractSlots")
 	private boolean preventDrawingSlots(AbstractContainerScreen instance, GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY) {
 		return !(slot instanceof TrinketSlot trinketSlot) || !trinketSlot.renderAfterRegularSlots();
@@ -115,9 +101,9 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		if (this instanceof CreativeTrinketScreen screen) {
 			screen.trinkets$renderCreative(context, mouseX, mouseY, deltaTicks);
 		}
-	}
+	}*/
 
-	@Inject(at = @At("HEAD"), method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z", cancellable = true)
+	/*@Inject(at = @At("HEAD"), method = "iss", cancellable = true)
 	private void isPointOverSlot(Slot slot, double pointX, double pointY, CallbackInfoReturnable<Boolean> info) {
 		if (TrinketsClient.activeGroup != null) {
 			if (slot instanceof TrinketSlot ts) {
@@ -134,21 +120,26 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 				}
 			}
 		}
-	}
+	}*/
 
 	@Inject(method = "getHoveredSlot", at = @At("HEAD"), cancellable = true)
-	private void preferLateTrinketsSlots(double x, double y, CallbackInfoReturnable<Slot> cir) {
+	private void preferLateTrinketsSlots(CallbackInfoReturnable<SlotWidget> cir) {
+		double mouseX = this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
+		double mouseY = this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
+
 		if (this instanceof TrinketScreen) {
-			for (Slot slot : this.menu.slots) {
-				if (slot instanceof TrinketSlot trinketSlot && trinketSlot.renderAfterRegularSlots() && slot.isActive() && this.isHovering(slot, x, y)) {
-					cir.setReturnValue(slot);
-					return;
+			for(SlotGroup group : this.slotGroups) {
+				for(SlotWidget slotWidget : group.children()) {
+					if (slotWidget.slot() instanceof TrinketSlot trinketSlot && trinketSlot.renderAfterRegularSlots() && slotWidget.isActive() && slotWidget.isMouseOver(mouseX, mouseY)) {
+						cir.setReturnValue(slotWidget);
+						return;
+					}
 				}
 			}
 		}
 	}
 
-	@Inject(at = @At("HEAD"), method = "onStopHovering", cancellable = true)
+	/*@Inject(at = @At("HEAD"), method = "onStopHovering", cancellable = true)
 	private void onStopHovering(Slot slot, CallbackInfo info) {
 		if (slot instanceof TrinketSlot && slot.container instanceof TrinketInventory inventory) {
 			if (slot.getContainerSlot() >= inventory.getContainerSize()) {
@@ -158,9 +149,9 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 				info.cancel();
 			}
 		}
-	}
+	}*/
 
-	@WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"), method = "mouseClicked")
+	/*@WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"), method = "mouseClicked")
 	private boolean overrideRecipeBookClick(AbstractContainerScreen<?> instance, MouseButtonEvent event, final boolean doubleClick, Operation<Boolean> original) {
 		if (TrinketScreenManager.isClickInsideTrinketBounds(event.x(), event.y()) && this.hoveredSlot != null) {
 			Optional<GuiEventListener> hoveredElement = this.getChildAt(event.x(), event.y());
@@ -169,28 +160,7 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 			}
 		}
 		return original.call(instance, event, doubleClick);
-	}
+	}*/
 
-	@Inject(method = "extractSlotHighlightFront", at = @At("TAIL"))
-	private void drawMoreSlotsIndicator(GuiGraphicsExtractor context, CallbackInfo ci) {
-        //noinspection ConstantValue
-        if (((Object) this) instanceof CreativeModeInventoryScreen s && CreativeModeInventoryScreenAccessor.getSelectedTab().getType() != CreativeModeTab.Type.INVENTORY) {
-			return;
-		}
 
-		if ((this.menu instanceof ItemPickerMenuAccessor accessor ? accessor.trinkets$getInventoryMenu() : this.menu) instanceof TrinketInventoryMenu trinketMenu
-				&& TrinketsConfig.instance.showSlotsIndicator) {
-			for (var i = 0; i < this.menu.slots.size(); i++) {
-				TrinketScreenManager.drawSlotExtrasFirstDraw((AbstractContainerScreen) (Object) this, i, this.menu.slots.get(i), trinketMenu, context);
-			}
-		}
-	}
-
-	@Inject(method = "extractTooltip", at = @At("HEAD"), require = 0)
-	private void extractSlotNameTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
-		var slot = this.getHoveredSlot(mouseX, mouseY);
-		if (TrinketsConfig.instance.showSlotTooltip && slot instanceof TrinketSlot trinketSlot && slot.isActive() && slot.getItem().isEmpty() && this.menu.getCarried().isEmpty()) {
-			TrinketScreenManager.setupSlotTooltip(graphics, (AbstractContainerScreen) (Object) this, this.leftPos, this.topPos, slot, trinketSlot, mouseX, mouseY);
-		}
-	}
 }

@@ -1,6 +1,5 @@
 - Updated to 26.4
-
+- TrinketSlotUtils#createSlot now has an extra override that takes the Slot.Section argument.
 - Breaking API changes:
   - TrinketCallback#getEquipSound and TrinketEquippable#equipSound now return an Optional<Holder<SoundEvent>
     as to match vanilla changes (and removal of INTENTIONALLY_EMPTY sound event).
-  - TrinketSlotUtils#createSlot now takes extra Slot.Section argument.

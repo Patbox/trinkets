@@ -53,6 +53,8 @@ repositories {
 			includeGroupAndSubgroups("cc.cassian")
 		}
 	}
+
+	mavenLocal()
 }
 
 sourceSets {

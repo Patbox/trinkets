@@ -1,8 +1,6 @@
 package eu.pb4.trinkets.impl;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
@@ -18,10 +16,11 @@ import eu.pb4.trinkets.impl.platform.CommonAbstraction;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -42,7 +41,6 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -120,11 +118,11 @@ public class TrinketsMain implements ModInitializer {
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(argument("entity", EntityArgument.entity())
                                 .then(argument("slot", IdentifierArgument.id())
-                                        .suggests((commandContext, suggestionsBuilder) -> {
+                                        .suggests(SuggestionProviders.serverOnly((server, context, suggestionsBuilder) -> {
                                             try {
-                                                var entity = EntityArgument.getEntity(commandContext, "entity");
+                                                var entity = context.getArgument("entity", EntitySelector.class).findSuggestions(server, context.getSource()).findFirst();
 
-                                                for (var group : SlotGroup.getEntityGroups(entity).entrySet()) {
+                                                for (var group : SlotGroup.getEntityGroups(entity.orElseThrow()).entrySet()) {
                                                     for (var slot : group.getValue().getSlots()) {
                                                         var id = slot.getId();
                                                         if (id.contains(suggestionsBuilder.getRemainingLowerCase())) {
@@ -135,9 +133,9 @@ public class TrinketsMain implements ModInitializer {
                                             } catch (Throwable ignored) {
                                             }
                                             return suggestionsBuilder.buildFuture();
-                                        })
+                                        }))
                                         .then(literal("set")
-                                                .then(argument("offset", integer(0))
+                                                .then(argument("offset", IntegerArgument.integer(0))
                                                         .then(argument("stack", ItemArgument.item())
                                                                 .executes(context -> {
                                                                     try {
@@ -148,7 +146,7 @@ public class TrinketsMain implements ModInitializer {
                                                                         return -1;
                                                                     }
                                                                 })
-                                                                .then(argument("count", integer(1))
+                                                                .then(argument("count", IntegerArgument.integer(1))
                                                                         .executes(context -> {
                                                                             int amount = context.getArgument("count", Integer.class);
                                                                             return setTrinketSlotCommand(context, amount);
@@ -157,14 +155,14 @@ public class TrinketsMain implements ModInitializer {
                                                 )
                                         )
                                         .then(literal("visiblity")
-                                                .then(argument("offset", integer(0))
-                                                        .then(argument("show", BoolArgumentType.bool())
+                                                .then(argument("offset", IntegerArgument.integer(0))
+                                                        .then(argument("show", BooleanArgument.bool())
                                                                 .executes(TrinketsMain::setTrinketSlotVisibility)
                                                         )
                                                 )
                                         )
                                         .then(literal("modifier")
-                                                .then(literal("add").then(argument("id", IdentifierArgument.id()).then(argument("value", DoubleArgumentType.doubleArg())
+                                                .then(literal("add").then(argument("id", IdentifierArgument.id()).then(argument("value", DoubleArgument.doubleArg())
                                                         .then(literal("add_value").executes(ctx -> addModifierCommand(ctx, AttributeModifier.Operation.ADD_VALUE)))
                                                         .then(literal("add_multiplied_total").executes(ctx -> addModifierCommand(ctx, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)))
                                                         .then(literal("add_multiplied_base").executes(ctx -> addModifierCommand(ctx, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)))
@@ -221,7 +219,7 @@ public class TrinketsMain implements ModInitializer {
     private static int addModifierCommand(CommandContext<CommandSourceStack> context, AttributeModifier.Operation operation) throws CommandSyntaxException {
         String slot = IdentifierArgument.getId(context, "slot").getPath();
         Identifier identifier = IdentifierArgument.getId(context, "id");
-        double amount = DoubleArgumentType.getDouble(context, "value");
+        double amount = DoubleArgument.getDouble(context, "value");
 
         if (EntityArgument.getEntity(context, "entity") instanceof LivingEntity livingEntity) {
             TrinketAttachment comp = TrinketsApi.getAttachment(livingEntity);

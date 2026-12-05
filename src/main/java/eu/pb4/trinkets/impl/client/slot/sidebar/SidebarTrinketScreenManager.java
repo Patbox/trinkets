@@ -151,7 +151,7 @@ public class SidebarTrinketScreenManager implements TrinketScreenManagerBackend 
     }
 
     @Override
-    public void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context) {
+    public void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int widgetX, int widgetY, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context) {
 
     }
 

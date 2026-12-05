@@ -27,7 +27,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -149,11 +148,11 @@ public class TrinketScreenManager {
 		graphics.setComponentTooltipForNextFrame(menu.getFont(), text, mouseX, mouseY);
 	}
 
-	public static void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context) {
+	public static void drawSlotExtrasFirstDraw(AbstractContainerScreen screen, int widgetX, int widgetY, int slotId, Slot slot, TrinketInventoryMenu trinketMenu, GuiGraphicsExtractor context) {
 		var currentScreen = getCurrentScreen();
 
 		if (currentScreen != null && currentScreen.trinkets$getSlotState() instanceof ClientTrinketSlotState state) {
-			state.getScreenBackend().drawSlotExtrasFirstDraw(screen, slotId, slot, trinketMenu, context);
+			state.getScreenBackend().drawSlotExtrasFirstDraw(screen, widgetX, widgetY, slotId, slot, trinketMenu, context);
 		}
 	}
 
@@ -165,38 +164,39 @@ public class TrinketScreenManager {
 		}
 	}
 
-	public static void drawSlotExtrasCommonHead(AbstractContainerScreen screen, GuiGraphicsExtractor graphics, int leftPos, int topPos, Slot slot, int mouseX, int mouseY) {
+	public static void drawSlotExtrasCommonHead(AbstractContainerScreen screen, GuiGraphicsExtractor graphics, int widgetX, int widgetY, Slot slot) {
 		if (TrinketsConfig.instance.highlightCompatibleSlots && !slot.getItem().isEmpty() && slot instanceof TrinketSlot trinketSlot) {
 			var stack = screen.getMenu().getCarried();
 
 			if (!stack.isEmpty() && TrinketSlot.canInsert(stack, trinketSlot.getAccess(), trinketSlot.getOwner()) && slot.isHighlightable()) {
-				graphics.blitSprite(GuiPipeline.TEXTURED, COMPATIBLE_SLOT_HIGHLIGHT_TEXTURE, slot.x - 4, slot.y - 4, 24, 24);
+				graphics.blitSprite(GuiPipeline.TEXTURED, COMPATIBLE_SLOT_HIGHLIGHT_TEXTURE, widgetX - 3, widgetY - 3, 24, 24);
 			}
 		}
 
 		if (slot instanceof TrinketSlot trinketSlot && slot.getItem().isEmpty() && !trinketSlot.getTrinketGhostItem().isEmpty()) {
-			graphics.item(trinketSlot.getTrinketGhostItem(), slot.x, slot.y);
-			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, slot.x - 1, slot.y - 1, 18, 18, 0xAAFFFFFF);
+			graphics.item(trinketSlot.getTrinketGhostItem(), widgetX + 1, widgetY + 1);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, widgetX, widgetY, 18, 18, 0xAAFFFFFF);
 		}
 
 		if (slot instanceof TrinketSlot trinketSlot && trinketSlot.isDecorativeMode()) {
-			graphics.blitSprite(GuiPipeline.TEXTURED, DECORATIVE_SLOT_OVERLAY_TEXTURE, slot.x - 4, slot.y - 4, 24, 24);
+			graphics.blitSprite(GuiPipeline.TEXTURED, DECORATIVE_SLOT_OVERLAY_TEXTURE, widgetX - 3, widgetY - 3, 24, 24);
 		}
 	}
 
-	public static void drawSlotExtrasCommonTail(AbstractContainerScreen screen, GuiGraphicsExtractor graphics, int leftPos, int topPos, Slot slot, int mouseX, int mouseY) {
+	public static void drawSlotExtrasCommonTail(AbstractContainerScreen screen, GuiGraphicsExtractor graphics, int widgetX, int widgetY, Slot slot) {
 		if (TrinketsConfig.instance.highlightCompatibleSlots && slot.getItem().isEmpty() && slot instanceof TrinketSlot trinketSlot) {
 			var stack = screen.getMenu().getCarried();
 
 			if (!stack.isEmpty() && TrinketSlot.canInsert(stack, trinketSlot.getAccess(), trinketSlot.getOwner()) && slot.isHighlightable()) {
-				graphics.blitSprite(GuiPipeline.TEXTURED, COMPATIBLE_SLOT_HIGHLIGHT_TEXTURE, slot.x - 4, slot.y - 4, 24, 24);
+				graphics.blitSprite(GuiPipeline.TEXTURED, COMPATIBLE_SLOT_HIGHLIGHT_TEXTURE, widgetX - 3, widgetY - 3, 24, 24);
 			}
 		}
 
 		if (slot instanceof TrinketSlot trinketSlot && canHideEquipment(slot.getItem(), trinketSlot.getTrinketGhostItem()) ) {
-			var x = slot.x + 16 - VISIBILITY_BUTTON_SIZE;
-			var y = slot.y;
-			var isAt = mouseX < leftPos + x + VISIBILITY_BUTTON_SIZE && mouseY < topPos + y + VISIBILITY_BUTTON_SIZE && mouseX >= leftPos + x && mouseY >= topPos + y;
+			var x = widgetX + 1 + 16 - VISIBILITY_BUTTON_SIZE;
+			var y = widgetY + 1;
+			var isAt = graphics.mouseX() < x + VISIBILITY_BUTTON_SIZE && graphics.mouseY() < y + VISIBILITY_BUTTON_SIZE
+					&& graphics.mouseX() >= x && graphics.mouseY() >= y;
 			graphics.blitSprite(GuiPipeline.TEXTURED, TrinketScreenManager.VISIBILITY_TOGGLE_SPRITES.get(trinketSlot.getAccess().isVisible(), isAt), x, y, VISIBILITY_BUTTON_SIZE, VISIBILITY_BUTTON_SIZE, -1);
 		}
 	}
@@ -207,9 +207,9 @@ public class TrinketScreenManager {
 		return ex < x + VISIBILITY_BUTTON_SIZE && ey < y + VISIBILITY_BUTTON_SIZE && ex >= x && ey >= y;
 	}
 
-	public static boolean handleModifiedSlotClick(AbstractContainerScreen instance, int leftPos, int topPos, Slot slot, int slotId, ContainerInput containerInput, MouseButtonEvent event) {
+	public static boolean handleModifiedSlotClick(AbstractContainerScreen instance, int leftPos, int topPos, Slot slot, MouseButtonEvent event) {
 		if (slot instanceof TrinketSlot trinketSlot && canHideEquipment(slot.getItem(), trinketSlot.getTrinketGhostItem())  && trinketSlot.getAccess().inventory() instanceof TrinketInventoryImpl inventory) {
-			if (isAtVisiblityToggle(leftPos, topPos,  slot, event.x(), event.y())) {
+			if (isAtVisiblityToggle(leftPos, topPos, slot, event.x(), event.y())) {
 				var value = !trinketSlot.getAccess().isVisible();
 				inventory.setVisible(trinketSlot.getAccess().index(), value);
 				AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());

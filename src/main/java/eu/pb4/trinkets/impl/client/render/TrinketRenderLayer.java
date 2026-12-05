@@ -2,8 +2,6 @@ package eu.pb4.trinkets.impl.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import eu.pb4.trinkets.api.client.TrinketRenderer;
-import eu.pb4.trinkets.api.client.TrinketRendererRegistry;
-import eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElement;
 import eu.pb4.trinkets.impl.LivingEntityTrinketAttachment;
 import eu.pb4.trinkets.impl.TrinketsConfig;
 import net.minecraft.client.Minecraft;
@@ -14,7 +12,6 @@ import net.minecraft.client.model.geom.PartNames;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelResolver;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -112,7 +109,7 @@ public class TrinketRenderLayer<T extends LivingEntityRenderState, M extends Ent
         poseStack.popPose();
     }
 
-    public void renderFirstPersonRightHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, LocalPlayer player) {
+    public void submitFirstPersonRightHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, LocalPlayer player) {
         if (TrinketsConfig.instance.renderFirstPersonHand && this.getParentModel() instanceof HumanoidModel<?> model) {
             var component = LivingEntityTrinketAttachment.get(player);
             var isMainHand = player.getMainArm() == HumanoidArm.RIGHT;
@@ -134,7 +131,7 @@ public class TrinketRenderLayer<T extends LivingEntityRenderState, M extends Ent
         }
     }
 
-    public void renderFirstPersonLeftHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, LocalPlayer player) {
+    public void submitFirstPersonLeftHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, LocalPlayer player) {
         if (TrinketsConfig.instance.renderFirstPersonHand && this.getParentModel() instanceof HumanoidModel<?> model) {
             var component = LivingEntityTrinketAttachment.get(player);
             var isMainHand = player.getMainArm() == HumanoidArm.LEFT;
