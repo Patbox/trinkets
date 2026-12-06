@@ -6,8 +6,10 @@ import eu.pb4.trinkets.api.SlotGroup;
 import eu.pb4.trinkets.api.SlotType;
 import eu.pb4.trinkets.api.TrinketAttachment;
 import eu.pb4.trinkets.api.TrinketInventory;
-import eu.pb4.trinkets.impl.*;
-import eu.pb4.trinkets.impl.client.TrinketsClient;
+import eu.pb4.trinkets.impl.LivingEntityTrinketAttachment;
+import eu.pb4.trinkets.impl.Point;
+import eu.pb4.trinkets.impl.TrinketInventoryImpl;
+import eu.pb4.trinkets.impl.TrinketsConfig;
 import eu.pb4.trinkets.impl.client.slot.ClientTrinketSlotState;
 import eu.pb4.trinkets.impl.client.slot.TrinketScreenManagerBackend;
 import eu.pb4.trinkets.impl.slots.SurvivalTrinketSlot;
@@ -23,6 +25,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiConsumer;
 
 public class LegacyTrinketSlotStateImpl implements LegacyTrinketSlotState, ClientTrinketSlotState {
     private final Map<SlotGroup, Integer> groupNums = new HashMap<>();
@@ -115,9 +118,7 @@ public class LegacyTrinketSlotStateImpl implements LegacyTrinketSlotState, Clien
                 for (int i = 0; i < stacks.getContainerSize(); i++) {
                     int y = (int) (pos.y() + (slotOffset / 2) * 18 * Math.pow(-1, slotOffset));
 
-                    this.slotInfo.computeIfAbsent(slot.getValue().slotType(), _ -> new ArrayList<>()).add(
-                            new SlotInfo(x + pos.x(), y, i != 0 || groupOffset != 1, groupOffset == 1 && i == 0 ? Predicates.alwaysTrue() : this::isSlotVisible)
-                    );
+                    this.slotInfo.computeIfAbsent(slot.getValue().slotType(), _ -> new ArrayList<>()).add(new SlotInfo(x + pos.x(), y));
                     slotOffset++;
                 }
                 groupOffset++;
@@ -125,20 +126,6 @@ public class LegacyTrinketSlotStateImpl implements LegacyTrinketSlotState, Clien
             }
             slotWidths.put(group, width);
         }
-    }
-
-    private boolean isSlotVisible(TrinketSlot trinketSlot) {
-        if (TrinketsMain.IS_CLIENT) {
-            if (TrinketsClient.activeGroup == trinketSlot.getGroup()) {
-                return trinketSlot.asSlot().getContainerSlot() == 0 || TrinketsClient.activeType == trinketSlot.getType();
-            } else if (TrinketsClient.quickMoveGroup == trinketSlot.getGroup()) {
-                return trinketSlot.asSlot().getContainerSlot() == 0 || TrinketsClient.quickMoveType == trinketSlot.getType() && TrinketsClient.quickMoveTimer > 0;
-            }
-
-            return false;
-        }
-
-        return true;
     }
 
     private boolean hasSlots(TrinketAttachment comp, SlotGroup group) {
@@ -196,6 +183,11 @@ public class LegacyTrinketSlotStateImpl implements LegacyTrinketSlotState, Clien
     }
 
     @Override
+    public void forAllGroups(BiConsumer<SlotGroup, List<SlotType>> consumer) {
+        this.slotTypes.forEach(consumer);
+    }
+
+    @Override
     public boolean forceSidebar() {
         return this.forceSidebar;
     }
@@ -246,7 +238,7 @@ public class LegacyTrinketSlotStateImpl implements LegacyTrinketSlotState, Clien
                     default -> null;
                 };
             }
-            
+
             return LegacyTrinketSlotStateImpl.this.getGroupPos(group);
         }
 
@@ -283,6 +275,11 @@ public class LegacyTrinketSlotStateImpl implements LegacyTrinketSlotState, Clien
         @Override
         public LegacyTrinketSlotState asCreativeState() {
             return this;
+        }
+
+        @Override
+        public void forAllGroups(BiConsumer<SlotGroup, List<SlotType>> consumer) {
+            LegacyTrinketSlotStateImpl.this.forAllGroups(consumer);
         }
 
         @Override

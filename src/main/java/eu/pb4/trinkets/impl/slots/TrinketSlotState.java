@@ -24,11 +24,11 @@ public interface TrinketSlotState {
     @NotNull
     SlotInfo getSlotConfig(int slotIndex, TrinketInventory inventory, int index);
 
-    record SlotInfo(int x, int y, boolean renderAfterRegularSlots, Predicate<TrinketSlot> isVisible) {
-        public static final SlotInfo FALLBACK = new SlotInfo(-9999, -9999, false, Predicates.alwaysFalse());
+    record SlotInfo(int x, int y) {
+        public static final SlotInfo FALLBACK = new SlotInfo(-9999, -9999);
 
         public SlotInfo reposition(int x, int y) {
-            return new SlotInfo(x, y, renderAfterRegularSlots, isVisible);
+            return new SlotInfo(x, y);
         }
     }
 

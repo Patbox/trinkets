@@ -26,16 +26,6 @@ public class CreativeTrinketSlot extends SlotWrapper implements TrinketSlot {
 	}
 
 	@Override
-	public boolean isTrinketFocused() {
-		return original.isTrinketFocused();
-	}
-
-	@Override
-	public boolean renderAfterRegularSlots() {
-		return original.renderAfterRegularSlots();
-	}
-
-	@Override
 	public SlotType getType() {
 		return original.getType();
 	}

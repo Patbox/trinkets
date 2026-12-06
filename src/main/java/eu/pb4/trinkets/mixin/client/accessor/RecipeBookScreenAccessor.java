@@ -9,6 +9,4 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface RecipeBookScreenAccessor {
 	@Accessor("recipeBookComponent")
 	RecipeBookComponent<?> trinkets$getRecipeBookComponent();
-	//@Accessor("widthTooNarrow")
-	//boolean trinkets$getWidthTooNarrow();
 }

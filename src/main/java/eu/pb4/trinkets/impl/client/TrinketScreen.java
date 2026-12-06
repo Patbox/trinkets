@@ -15,8 +15,6 @@ public interface TrinketScreen {
 
     TrinketSlotState trinkets$getSlotState();
 
-    Slot trinkets$getFocusedSlot();
-
     int trinkets$getX();
 
     int trinkets$getY();
@@ -30,5 +28,9 @@ public interface TrinketScreen {
     }
 
     default void trinkets$updateTrinketSlots() {
+    }
+
+    default boolean trinkets$hideTrinkets() {
+        return false;
     }
 }

@@ -19,16 +19,11 @@
     "accessor.AbstractedContainerMenuAccessor",
     "behaviour.LivingEntityMixin",
     "behaviour.PiglinAiMixin",
+    "client.slot.AbstractRecipeBookScreenMixin",
     "datafixer.V1460Mixin"
   ],
   "client": [
-    "client.AbstractContainerScreenMixin",
-    "client.AbstractWidgetMixin",
     "client.ClientPacketListenerMixin",
-    "client.CreativeModeInventoryScreenMixin",
-    "client.InventoryScreenMixin",
-    "client.RecipeBookScreenMixin",
-    "client.SlotWidgetMixin",
     "client.abi.TrinketRendererMixin",
     "client.accessor.CreativeModeInventoryScreenAccessor",
     "client.accessor.CreativeSlotAccessor",
@@ -48,7 +43,12 @@
     "client.render.ModelBakeryMixin",
     "client.render.ModelManagerMixin",
     "client.render.ModelMixin",
-    "client.render.WingsLayerMixin"
+    "client.render.WingsLayerMixin",
+    "client.slot.AbstractContainerScreenMixin",
+    "client.slot.AbstractWidgetMixin",
+    "client.slot.CreativeModeInventoryScreenMixin",
+    "client.slot.InventoryScreenMixin",
+    "client.slot.ScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

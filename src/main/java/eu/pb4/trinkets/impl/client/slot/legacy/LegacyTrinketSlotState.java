@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 
 public interface LegacyTrinketSlotState extends TrinketSlotState {
     int getGroupNum(SlotGroup group);
@@ -34,8 +35,10 @@ public interface LegacyTrinketSlotState extends TrinketSlotState {
             return new Area2i(x.x() - 1, x.y() - 1, 18, 18);
         }
 
-        return new Area2i(0, 0,0, 0);
+        return new Area2i(0, 0, 0, 0);
     }
+
+    void forAllGroups(BiConsumer<SlotGroup, List<SlotType>> consumer);
 
     boolean forceSidebar();
 }

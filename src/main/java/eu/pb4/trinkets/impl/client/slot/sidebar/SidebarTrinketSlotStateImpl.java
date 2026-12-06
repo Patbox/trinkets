@@ -3,7 +3,8 @@ package eu.pb4.trinkets.impl.client.slot.sidebar;
 import com.google.common.base.Predicates;
 import eu.pb4.trinkets.api.SlotType;
 import eu.pb4.trinkets.api.TrinketInventory;
-import eu.pb4.trinkets.impl.*;
+import eu.pb4.trinkets.impl.LivingEntityTrinketAttachment;
+import eu.pb4.trinkets.impl.TrinketsConfig;
 import eu.pb4.trinkets.impl.client.slot.ClientTrinketSlotState;
 import eu.pb4.trinkets.impl.client.slot.TrinketScreenManagerBackend;
 import eu.pb4.trinkets.impl.slots.TrinketSlotState;
@@ -11,7 +12,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jspecify.annotations.NonNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class SidebarTrinketSlotStateImpl implements TrinketSlotState, ClientTrinketSlotState {
     private final LivingEntity owner;
@@ -36,9 +40,7 @@ public class SidebarTrinketSlotStateImpl implements TrinketSlotState, ClientTrin
                 var y = 8 + (id % this.height) * 18;
 
                 id++;
-                this.slotInfo.computeIfAbsent(inventory.slotType(), _ -> new ArrayList<>()).add(
-                        new SlotInfo(x, y, false, Predicates.alwaysTrue())
-                );
+                this.slotInfo.computeIfAbsent(inventory.slotType(), _ -> new ArrayList<>()).add(new SlotInfo(x, y));
             }
         }
 

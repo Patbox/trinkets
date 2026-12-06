@@ -40,10 +40,6 @@ public interface TrinketSlot {
         return TrinketCanUnequipCallback.EVENT.invoker().canUnequip(stack, slotRef, entity, res).toBooleanOrElse(res);
     }
 
-    boolean isTrinketFocused();
-
-    boolean renderAfterRegularSlots();
-
     SlotType getType();
 
     TrinketSlotAccess getAccess();

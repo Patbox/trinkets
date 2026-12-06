@@ -10,7 +10,6 @@ import eu.pb4.trinkets.impl.client.render.ClientTrinketsManager;
 import eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements;
 import eu.pb4.trinkets.impl.client.slot.ClientTrinketSlotState;
 import eu.pb4.trinkets.impl.client.slot.legacy.LegacyTrinketSlotStateImpl;
-import eu.pb4.trinkets.impl.client.slot.sidebar.SidebarTrinketSlotStateImpl;
 import eu.pb4.trinkets.impl.data.EntitySlotLoader;
 import eu.pb4.trinkets.impl.platform.ClientAbstraction;
 import eu.pb4.trinkets.impl.slots.TrinketSlotState;

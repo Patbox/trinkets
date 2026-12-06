@@ -31,22 +31,16 @@ public class SurvivalTrinketSlot extends Slot implements TrinketSlot {
 	private final TrinketSlotAccess ref;
 	private final LivingEntity owner;
 	private final int slot;
-	private final Predicate<TrinketSlot> visibilityPredicate;
-	private final boolean renderAfterRegularSlots;
 	private final TrinketInventoryImpl trinket;
 	private final BooleanSupplier isDecorative;
 
 	public SurvivalTrinketSlot(TrinketInventoryImpl inventory, int slot, int x, int y,
-							   Predicate<TrinketSlot> visibilityPredicate,
-							   boolean renderAfterRegularSlots,
 							   LivingEntity owner, BooleanSupplier isDecorative) {
 		super(inventory, slot, x, y, Section.EQUIPMENT);
 		this.trinket = inventory;
 		this.group = SlotGroup.getEntityGroups(owner).get(inventory.slotType().group());
 		this.type = inventory.slotType();
 		this.slot = slot;
-		this.visibilityPredicate = visibilityPredicate;
-		this.renderAfterRegularSlots = renderAfterRegularSlots;
 		this.ref = inventory.getSlotAccess(this.slot);
 		this.owner = owner;
 		this.isDecorative = isDecorative;
@@ -111,33 +105,7 @@ public class SurvivalTrinketSlot extends Slot implements TrinketSlot {
 			return false;
 		}
 
-		if (!this.renderAfterRegularSlots && this.visibilityPredicate.test(this)) {
-			if (x < 0) {
-				Level world = this.owner.level();
-				if (TrinketsMain.IS_CLIENT && world.isClientSide()) {
-					Minecraft client = Minecraft.getInstance();
-					Screen s = client.gui.screen();
-					if (s instanceof InventoryScreen screen) {
-						if (((RecipeBookScreenAccessor) screen).trinkets$getRecipeBookComponent().isVisible()) {
-							return false;
-						}
-					}
-				}
-			}
-			return true;
-		}
-
-		return this.visibilityPredicate.test(this);
-	}
-
-	@Override
-	public boolean isTrinketFocused() {
-		return this.visibilityPredicate.test(this);
-	}
-
-	@Override
-	public boolean renderAfterRegularSlots() {
-		return this.renderAfterRegularSlots;
+		return super.isActive();
 	}
 
 	@Override

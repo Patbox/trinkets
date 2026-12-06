@@ -20,6 +20,6 @@ public class MinimalTrinketSlotState implements TrinketSlotState {
 
     @Override
     public @NonNull SlotInfo getSlotConfig(int slotIndex, TrinketInventory inventory, int index) {
-        return new SlotInfo(-(slotIndex % 5) * 18, slotIndex / 5  * 18, false, Predicates.alwaysTrue());
+        return new SlotInfo(-(slotIndex % 5) * 18, slotIndex / 5  * 18);
     }
 }

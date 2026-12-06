@@ -3,3 +3,5 @@
 - Breaking API changes:
   - TrinketCallback#getEquipSound and TrinketEquippable#equipSound now return an Optional<Holder<SoundEvent>
     as to match vanilla changes (and removal of INTENTIONALLY_EMPTY sound event).
+- UI / Slot rendering and interaction related code has been heavily rewritten (as MC reworked how screens handle slots):
+  - While slot looks and logic should be pretty much the same as before, there might be new bugs or unintended changes.
