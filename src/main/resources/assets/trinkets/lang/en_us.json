@@ -28,6 +28,7 @@
 	"ui_style.trinkets.default": "Default",
 	"ui_style.trinkets.grouped_sidebar": "Grouped Sidebar",
 	"ui_style.trinkets.flat_sidebar": "Flat Sidebar",
+	"ui_style.trinkets.scrolled_sidebar": "Scrolled Sidebar",
 
 	"screen.trinkets.config": "Trinkets Updated Settings",
 	"config.trinkets.render_first_person_hand": "First Person Trinkets",

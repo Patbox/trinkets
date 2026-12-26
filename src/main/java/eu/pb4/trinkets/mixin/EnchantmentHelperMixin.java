@@ -44,7 +44,7 @@ public abstract class EnchantmentHelperMixin {
                 ItemEnchantments enchantments = stack.get(DataComponents.ENCHANTMENTS);
                 if (enchantments != null && !enchantments.isEmpty()) {
                     EnchantedItemInUse context = new EnchantedItemInUse(stack, null, entity, (item) -> {
-                        TrinketsApi.onTrinketBroken(stack, ref, entity);
+                        TrinketsApi.onTrinketBroken(item, ref, entity);
                     });
 
                     for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
@@ -76,7 +76,7 @@ public abstract class EnchantmentHelperMixin {
                             || trinketSlots.contains(ref.inventory().slotType().getId()))
                     ) {
                         list.add(new EnchantedItemInUse(stack, null, entity, (item) -> {
-                            TrinketsApi.onTrinketBroken(stack, ref, entity);
+                            TrinketsApi.onTrinketBroken(item, ref, entity);
                         }));
                     }
                 }

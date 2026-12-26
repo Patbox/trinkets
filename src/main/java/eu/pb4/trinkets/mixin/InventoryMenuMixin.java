@@ -36,9 +36,9 @@ public abstract class InventoryMenuMixin extends AbstractContainerMenu implement
     @Final
     private Player owner;
     @Unique
-    private int trinketSlotStart = 0;
+    private int trinketSlotStart = -1;
     @Unique
-    private int trinketSlotEnd = 0;
+    private int trinketSlotEnd = -1;
 
     @Unique
     private TrinketSlotState trinketsSlotState;
@@ -78,12 +78,34 @@ public abstract class InventoryMenuMixin extends AbstractContainerMenu implement
         //noinspection unchecked
         this.trinketsSlotState = TrinketSlotState.create(this.owner, this, trinkets, (List<TrinketInventory>) (Object) sortedInventories);
 
-        while (this.trinketSlotStart < this.trinketSlotEnd) {
-            this.slots.remove(trinketSlotStart);
-            ((AbstractedContainerMenuAccessor) (this)).trinkets$getLastSlots().remove(trinketSlotStart);
-            ((AbstractedContainerMenuAccessor) (this)).trinkets$getRemoteSlots().remove(trinketSlotStart);
-            this.trinketSlotEnd--;
+        // If you are looking into this because your slot ids seem broken then yeah it might be trinkets fault
+        // Because having modded slots added to vanilla menus is jank and not great for mod compat
+        // Honestly this would really benefit from some common library, but oh well.
+
+        if (this.trinketSlotStart != -1) {
+            var oldMax = this.slots.size();
+            while (this.trinketSlotStart < this.trinketSlotEnd) {
+                this.slots.remove(trinketSlotStart);
+                ((AbstractedContainerMenuAccessor) (this)).trinkets$getLastSlots().remove(trinketSlotStart);
+                ((AbstractedContainerMenuAccessor) (this)).trinkets$getRemoteSlots().remove(trinketSlotStart);
+                this.trinketSlotEnd--;
+            }
+
+            if (this.trinketSlotStart > slots.size()) {
+                var indexDiff = oldMax - this.slots.size();
+
+                for (int i = 0; i < slots.size(); i++) {
+                    var slot = this.slots.get(i);
+
+                    // The possible library might use high indexes for some magic jank, so if it's above old max it's likely
+                    // using some its own thing to make it work™
+                    if (slot.index < oldMax) {
+                        slot.index -= indexDiff;
+                    }
+                }
+            }
         }
+
         this.trinketSlotStart = slots.size();
         this.hasCosmeticSlots = false;
 

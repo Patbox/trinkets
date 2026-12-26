@@ -13,12 +13,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 
 import eu.pb4.trinkets.api.SlotType;
-import eu.pb4.trinkets.api.TrinketsApi;
 import eu.pb4.trinkets.impl.*;
 import eu.pb4.trinkets.api.SlotGroup;
 import eu.pb4.trinkets.impl.data.SlotLoader.GroupData;
 import eu.pb4.trinkets.impl.data.SlotLoader.SlotData;
-import eu.pb4.trinkets.impl.payload.SyncInventoryPayload;
 import eu.pb4.trinkets.impl.payload.SyncSlotsPayload;
 import eu.pb4.trinkets.impl.slots.SlotGroupImpl;
 import eu.pb4.trinkets.impl.slots.SlotTypeImpl;
@@ -218,16 +216,7 @@ public class EntitySlotLoader extends SimplePreparableReloadListener<Map<String,
 		var packet = new ClientboundCustomPayloadPacket(new SyncSlotsPayload(Map.copyOf(this.groups)));
 
 		for(ServerPlayer player : players) {
-
-			((TrinketInventoryMenu) player.inventoryMenu).trinkets$updateTrinketSlots(true);
-			var trinkets = TrinketsApi.getAttachment(player);
-			Map<String, Integer> tag = new HashMap<>();
-			Map<String, BitSet> vis = new HashMap<>();
-			((LivingEntityTrinketAttachment) trinkets).inventory.forEach((key, v) -> {
-				tag.put(key, v.getContainerSize());
-				vis.put(key, v.copyHiddenSlots());
-			});
-			player.connection.send(new ClientboundCustomPayloadPacket(new SyncInventoryPayload(player.getId(), Map.of(), tag, vis)));
+			TrinketsMain.syncSlots(player, true);
 			player.connection.send(packet);
 		}
 	}

@@ -131,11 +131,10 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Ove
 
         for (var group : this.trinketContents.reversed()) {
             if (group.isActive()) {
-                for (SlotWidget slotWidget : ((TrinketSlotGroupWidget) group).children()) {
-                    if (slotWidget.isMouseOver(mouseX, mouseY)) {
-                        cir.setReturnValue(slotWidget);
-                        return;
-                    }
+                var x = ((TrinketSlotGroupWidget) group).getSlotAt(mouseX, mouseY);
+                if (x != null) {
+                    cir.setReturnValue(x);
+                    return;
                 }
             }
         }
@@ -165,9 +164,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Ove
         this.oldLeftPos = this.leftPos;
 
         for (var x : this.trinketContents) {
-            for (var y : ((TrinketSlotGroupWidget) x).children()) {
-                y.updateX(this.leftPos);
-            }
+            ((TrinketSlotGroupWidget) x).updateX(this.leftPos);
             x.setX(x.getX() + diff);
         }
 

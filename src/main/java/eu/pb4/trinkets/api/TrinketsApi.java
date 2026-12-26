@@ -80,7 +80,7 @@ public class TrinketsApi {
      */
     public static void hurtAndBreakItemStack(ItemStack itemStack, int amount, LivingEntity owner, TrinketSlotAccess access) {
         if (owner.level() instanceof ServerLevel serverLevel) {
-            itemStack.hurtAndBreak(amount, serverLevel, owner instanceof ServerPlayer player ? player : null, (brokenItem) -> onTrinketBroken(itemStack, access, owner));
+            itemStack.hurtAndBreak(amount, serverLevel, owner instanceof ServerPlayer player ? player : null, (brokenStack) -> onTrinketBroken(brokenStack, access, owner));
         }
     }
 

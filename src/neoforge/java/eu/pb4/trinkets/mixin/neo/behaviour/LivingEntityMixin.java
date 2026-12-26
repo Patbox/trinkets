@@ -46,8 +46,8 @@ public abstract class LivingEntityMixin extends Entity {
             });
 
             var slotToDamage = Util.getRandom(list, this.getRandom());
-            slotToDamage.get().hurtAndBreak(1, (ServerLevel) this.level(), livingEntity instanceof ServerPlayer player ? player : null, (_) -> {
-                TrinketsApi.onTrinketBroken(slotToDamage.get(), slotToDamage, livingEntity);
+            slotToDamage.get().hurtAndBreak(1, (ServerLevel) this.level(), livingEntity instanceof ServerPlayer player ? player : null, (item) -> {
+                TrinketsApi.onTrinketBroken(item, slotToDamage, livingEntity);
             });
         }
 
